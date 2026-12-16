@@ -48,7 +48,7 @@
   .letter { display: inline-block; animation: up .9s var(--ease-expo) both; }
   .fade-up { animation: fade .6s var(--ease-expo) both; }
 
-  .marquee { animation: marquee 22s linear infinite; }
+  .marquee { animation: marquee 22s linear infinite; will-change: transform; backface-visibility: hidden; }
   .word { display: inline-block; animation: fade .52s var(--ease-expo) both; }
 
   .cover { aspect-ratio: 16 / 11; position: relative; overflow: hidden; border-radius: .125rem; background: radial-gradient(130% 130% at 30% 15%, var(--color-surface-2), var(--color-bg)); border: 1px solid var(--color-line); container-type: inline-size; }
@@ -60,7 +60,7 @@
 
 @keyframes up { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
-@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

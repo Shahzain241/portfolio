@@ -1,7 +1,7 @@
 import { email, socials } from '../data/content.js'
 import { Heading, Reveal } from './ui.jsx'
 
-const external = { target: '_blank', rel: 'noreferrer noopener' }
+const external = { target: '_blank', rel: 'noopener noreferrer' }
 
 export default function Contact() {
   return (
@@ -11,8 +11,10 @@ export default function Contact() {
         Tell me what you need, your timeline and any references. I'll reply with next steps.
       </Reveal>
       <a
-        href={`mailto:${email}`}
-        className="mt-12 inline-block text-[1.375rem] font-semibold [overflow-wrap:anywhere] transition hover:translate-x-3.5 hover:text-accent sm:text-[3.25rem]"
+        href="https://mail.google.com/mail/?view=cm&fs=1&to=zainmalik1685@gmail.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex-1 inline-block text-[1.375rem] font-semibold [overflow-wrap:anywhere] transition hover:text-accent sm:text-[3.25rem]"
       >
         {email} <span className="text-accent">↗</span>
       </a>
