@@ -178,7 +178,7 @@ export default function Hero({ onNavigate }) {
 
         {/* === 6. Bottom: 28px orange line + SCROLL TO EXPLORE === */}
         <div className="border-t border-[color:#ff3b1d] w-full h-px my-2" />
-        <p className="text-xs uppercase tracking-wider whitespace-nowrap reduced-motion:animate-none">
+        <p className="text-xs uppercase tracking-wider whitespace-nowrap reduced-motion:animate-none text-muted">
           SCROLL TO EXPLORE
         </p>
 
