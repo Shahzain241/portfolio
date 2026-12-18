@@ -54,40 +54,51 @@ export default function Hero({ onNavigate }) {
   }, [])
 
   const profiles = [
-    { label: 'Gmail', href: `https://mail.google.com/mail/?view=cm&fs=1&to=${email}`, target: '_blank', rel: 'noopener noreferrer' },
+    { label: 'Gmail', href: `mailto:${email}`, target: '_blank', rel: 'noopener noreferrer', ariaLabel: 'Gmail' },
     ...socials.map(s => ({
       label: s.label,
       href: s.href,
       target: '_blank',
       rel: 'noopener noreferrer',
+      ariaLabel: `LinkedIn: ${s.label}`
     })),
   ]
 
   return (
-    <section id="top" className="relative min-h-screen flex flex-col overflow-hidden">
+    <section id="top" className="relative min-h-screen flex flex-col overflow-hidden px-gutter">
       <Nav onNavigate={onNavigate} />
 
-      <div className="flex flex-col items-center justify-between min-h-screen py-24 px-gutter">
-        {/* === 1. Availability Badge === */}
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-green-400">
-          <span className="w-1 h-1 rounded-full bg-green-400 animate-pulse" />
-          AVAILABLE FOR FREELANCE · FULL STACK ENGINEER
-        </div>
+      <div className="flex flex-col items-start justify-between min-h-screen py-24">
 
-        {/* === 2. Giant Shah Zain Name with letter slide-up === */}
-        <h1 aria-label="Shah Zain" className="flex flex-col items-center gap-2 pt-2 reduced-motion:transition-none">
-          <Name text="Shah" delay={0} />
-          <Name text="Zain" delay={240} />
-        </h1>
+        {/* === 1. Name + Badge section: starts at same left edge as navbar === */}
+        <div className="flex flex-col items-start gap-2">
+
+          {/* Availability Badge: left-aligned with navbar */}
+          <div className="text-xs uppercase tracking-wider whitespace-nowrap reduced-motion:animate-none">
+            <span className="w-0.5 h-0.5 rounded-full bg-green-400 animate-pulse" aria-hidden="true" />
+            <span className="text-[color:#cfcfd3]">AVAILABLE FOR FREELANCE · FULL STACK ENGINEER</span>
+          </div>
+
+          {/* Giant Shah Zain Name: one line, left aligned, slide-up letters */}
+          <h1 aria-label="Shah Zain" className="flex flex-col items-start gap-1.5 pt-2 reduced-motion:transition-none">
+            <Name text="Shah" delay={0} />
+            <Name text="Zain" delay={240} />
+            <span className="text-[18vw] text-accent uppercase tracking-widest font-bold leading-[.85] whitespace-nowrap">
+              &nbsp;Shah Zain
+            </span>
+          </h1>
+
+        </div>
 
         {/* === 3. 1px Divider === */}
         <div className="border-t border-[color:#2a2a2f] w-full my-2 h-px" />
 
         {/* === 4. 3-Column Row === */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-3 max-w-7xl w-full">
-          {/* Column 1: Typing animation "REACT & SUPABASE DEVELOPER" */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-3 max-w-7xl w-full items-start">
+
+          {/* Column 1: Typing role line */}
           <div>
-            <TypedRole />
+            <TypedRole style={{ minHeight: '48px' }} />
           </div>
 
           {/* Column 2: Intro paragraph */}
@@ -99,35 +110,33 @@ export default function Hero({ onNavigate }) {
           </div>
 
           {/* Column 3: Action area */}
-          <div className="flex flex-col items-start gap-4">
-            {/* a) Two equal-width buttons */}
-            <div className="w-full">
-              <div className="flex flex-col sm:flex-row gap-2 w-full">
-                <button
-                  onClick={(e) => onNavigate(e, 'projects')}
-                  className="flex-1 btn-primary bg-accent text-white whitespace-nowrap py-2.5 px-4 rounded-md text-sm font-medium transition-colors hover:bg-opacity-90"
-                >
-                  VIEW PROJECTS →
-                </button>
-                <button
-                  onClick={(e) => onNavigate(e, 'contact')}
-                  className="flex-1 btn-secondary border border-[color:#4a4a50] text-white whitespace-nowrap py-2.5 px-4 rounded-md text-sm font-medium transition-colors hover:border-accent hover:text-accent"
-                >
-                  HIRE ME
-                </button>
-              </div>
+          <div className="flex flex-col sm:flex-row gap-4 items-start">
+            {/* a) Two equal buttons: 44px high, equal width */}
+            <div className="flex flex-col sm:flex-row gap-2 w-full">
+              <button
+                onClick={(e) => onNavigate(e, 'projects')}
+                className="flex-1 btn-primary bg-accent text-white whitespace-nowrap py-2 px-4 rounded-md text-sm font-medium uppercase tracking-[0.14em] transition-colors hover:bg-opacity-90"
+              >
+                VIEW PROJECTS →
+              </button>
+              <button
+                onClick={(e) => onNavigate(e, 'contact')}
+                className="flex-1 btn-secondary border border-[color:#4a4a50] text-white whitespace-nowrap py-2 px-4 rounded-md text-sm font-medium uppercase tracking-[0.14em] transition-colors hover:border-accent hover:text-accent"
+              >
+                HIRE ME
+              </button>
             </div>
 
-            {/* b) Three centered icon buttons */}
-            <div className="flex justify-center gap-2">
+            {/* b) Three centered icon buttons under the two buttons */}
+            <div className="flex justify-center gap-2 my-2 reduced-motion:animate-none">
               <a
                 href={`mailto:${email}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="size-9 border border-[color:#2f2f34] rounded-md flex items-center justify-center hover:border-accent hover:text-accent transition-colors"
                 aria-label="Gmail"
+                className="size-7 border border-[color:#2f2f34] rounded-md flex items-center justify-center group-hover:border-accent group-hover:text-[color:#ff3b1d] transition-colors"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                   <path d="M22 4h-4l-3 9h-9l-3-9H5l3 9H2" />
                 </svg>
@@ -136,10 +145,10 @@ export default function Hero({ onNavigate }) {
                 href="https://www.linkedin.com/in/shah-zain-639592320"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="size-9 border border-[color:#2f2f34] rounded-md flex items-center justify-center hover:border-accent hover-text-accent transition-colors"
                 aria-label="LinkedIn"
+                className="size-7 border border-[color:#2f2f34] rounded-md flex items-center justify-center group-hover:border-[color:#ff3b1d] group-hover:text-[color:#ff3b1d] transition-colors"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="2" y="6" width="20" height="14" rx="2" ry="2" />
                   <path d="V a m 3 3 18 3" />
                   <line x1="16" y1="3" x2="16" y2="6" />
@@ -151,10 +160,10 @@ export default function Hero({ onNavigate }) {
                 href="https://github.com/Shahzain241"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="size-9 border border-[color:#2f2f34] rounded-md flex items-center justify-center hover:border-accent hover-text-accent transition-colors"
                 aria-label="GitHub"
+                className="size-7 border border-[color:#2f2f34] rounded-md flex items-center justify-center group-hover:border-[color:#ff3b1d] group-hover:text-[color:#ff3b1d] transition-colors"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                   <circle cx="8.5" cy="8.5" r="3.5" />
                   <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2-2l7-4A2 2 0 0 0 21 16z" />
@@ -164,11 +173,14 @@ export default function Hero({ onNavigate }) {
               </a>
             </div>
           </div>
+
         </div>
 
-        {/* === 5. Bottom: Orange line + Scroll To Explore === */}
-        <div className="border-t border-[color:#ff3b1f] w-full h-px my-8" />
-        <p className="text-accent text-xs uppercase tracking-wider">SCROLL TO EXPLORE</p>
+        {/* === 6. Bottom: 28px orange line + SCROLL TO EXPLORE === */}
+        <div className="border-t border-[color:#ff3b1d] w-full h-px my-2" />
+        <p className="text-xs uppercase tracking-wider whitespace-nowrap reduced-motion:animate-none">
+          SCROLL TO EXPLORE
+        </p>
 
       </div>
     </section>
