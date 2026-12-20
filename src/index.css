@@ -62,7 +62,10 @@
 @keyframes fade { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
 @keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduce-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal, .rise > span { opacity: 1 !important; transform: none !important; }
 }
+
+.hero-name { animation: heroUp .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes heroUp { from { transform: translateY(100%); } to { transform: none; } }

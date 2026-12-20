@@ -1,18 +1,10 @@
-import { useEffect, useState } from 'react'
-import { email, socials } from '../data/content.js'
+import { useEffect, useState, useRef, useLayoutEffect } from 'react'
+import { email } from '../data/content.js'
 import Nav from './Nav'
+import { MdOutlineMail } from 'react-icons/md'
+import { FaLinkedinIn, FaGithub } from 'react-icons/fa6'
 
-function Name({ text, delay }) {
-  return (
-    <span aria-hidden="true" className="inline-block overflow-hidden whitespace-nowrap pt-[.04em]">
-      {[...text].map((c, i) => (
-        <span key={i} className="letter" style={{ animationDelay: `${delay + i * 60}ms` }}>{c}</span>
-      ))}
-    </span>
-  )
-}
-
-const roles = ['Full Stack Engineer', 'React & Supabase Developer', 'Freelancer']
+const roles = ['React & Supabase Developer', 'Full Stack Engineer', 'Freelancer']
 
 function TypedRole() {
   const [still] = useState(() => window.matchMedia('(prefers-reduce-motion: reduce)').matches)
@@ -35,7 +27,10 @@ function TypedRole() {
   }, [still, length, deleting, index, role])
 
   return (
-    <h2 aria-label={roles.join(', ')} className="display min-h-[2.2em] text-[1.75rem] leading-[1.1] sm:text-[3.25rem]">
+    <h2
+      aria-label={roles.join(', ')}
+      className="display m-0 min-h-[2.2em] text-[1.75rem] leading-[1.1] sm:text-[2.75rem]"
+    >
       <span aria-hidden="true">
         {still ? roles[0] : role.slice(0, length)}
         <span className="ml-1 inline-block h-[.85em] w-[.08em] animate-pulse bg-accent align-[-.05em]" />
@@ -45,143 +40,136 @@ function TypedRole() {
 }
 
 export default function Hero({ onNavigate }) {
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduce-motion: reduce)').matches)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduce-motion: reduce)')
-    setReducedMotion(mq.matches)
-    mq.addEventListener('change', e => setReducedMotion(e.matches))
-    return () => mq.removeEventListener('change', e => setReducedMotion(e.matches))
+  const svgRef = useRef(null)
+  const textRef = useRef(null)
+
+  // Fit the giant name to the container width: the SVG viewBox is cropped to the real ink bounds of the text.
+  useLayoutEffect(() => {
+    const BASE = 150 // y of the <text>
+    const fontOf = (el) => {
+      const cs = getComputedStyle(el)
+      return `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`
+    }
+    const update = () => {
+      const t = textRef.current
+      const s = svgRef.current
+      if (!t || !s) return
+      const cs = getComputedStyle(t)
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.font = fontOf(t)
+      if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing
+      const m = ctx.measureText('SHAH ZAIN')
+      const bb = t.getBBox()
+      const asc = m.actualBoundingBoxAscent
+      const desc = m.actualBoundingBoxDescent
+      s.setAttribute('viewBox', `${-m.actualBoundingBoxLeft} ${BASE - asc - 2} ${m.actualBoundingBoxLeft + m.actualBoundingBoxRight} ${asc + desc + 4}`)
+    }
+    update()
+    if (textRef.current) document.fonts.load(fontOf(textRef.current), 'SHAH ZAIN').then(update)
+    document.fonts.ready.then(update)
+    document.fonts.addEventListener('loadingdone', update)
+    return () => document.fonts.removeEventListener('loadingdone', update)
   }, [])
 
-  const profiles = [
-    { label: 'Gmail', href: `mailto:${email}`, target: '_blank', rel: 'noopener noreferrer', ariaLabel: 'Gmail' },
-    ...socials.map(s => ({
-      label: s.label,
-      href: s.href,
-      target: '_blank',
-      rel: 'noopener noreferrer',
-      ariaLabel: `LinkedIn: ${s.label}`
-    })),
-  ]
+  const iconBtn =
+    'flex size-9 items-center justify-center border border-[#2f2f34] text-[#cfcfd3] transition-colors hover:border-accent hover:text-accent'
 
   return (
-    <section id="top" className="relative min-h-screen flex flex-col overflow-hidden px-gutter">
+    <section
+      id="top"
+      className="relative flex min-h-[100svh] flex-col overflow-hidden"
+      style={{ paddingTop: 'calc(5.5rem + 1.5rem)', paddingBottom: '1.5rem' }}
+    >
       <Nav onNavigate={onNavigate} />
 
-      <div className="flex flex-col items-start justify-between min-h-screen py-24">
-
-        {/* === 1. Name + Badge section: starts at same left edge as navbar === */}
-        <div className="flex flex-col items-start gap-2">
-
-          {/* Availability Badge: left-aligned with navbar */}
-          <div className="text-xs uppercase tracking-wider whitespace-nowrap reduced-motion:animate-none">
-            <span className="w-0.5 h-0.5 rounded-full bg-green-400 animate-pulse" aria-hidden="true" />
-            <span className="text-[color:#cfcfd3]">AVAILABLE FOR FREELANCE · FULL STACK ENGINEER</span>
-          </div>
-
-          {/* Giant Shah Zain Name: one line, left aligned, slide-up letters */}
-          <h1 aria-label="Shah Zain" className="flex flex-col items-start gap-1.5 pt-2 reduced-motion:transition-none">
-            <Name text="Shah" delay={0} />
-            <Name text="Zain" delay={240} />
-            <span className="text-[18vw] text-accent uppercase tracking-widest font-bold leading-[.85] whitespace-nowrap">
-              &nbsp;Shah Zain
-            </span>
-          </h1>
-
+      <div className="px-gutter flex flex-1 flex-col">
+        {/* 1. Availability badge */}
+        <div className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#cfcfd3]">
+          <span aria-hidden="true" className="inline-block size-2 flex-none animate-pulse rounded-full bg-[#2ecc71]" />
+          <span>Available for freelance · Full stack engineer</span>
         </div>
 
-        {/* === 3. 1px Divider === */}
-        <div className="border-t border-[color:#2a2a2f] w-full my-2 h-px" />
+        {/* 2. Giant name, self-fitting to the container width */}
+        <div className="w-full overflow-hidden">
+          <h1 className="hero-name m-0 leading-none" aria-label="Shah Zain">
+            <svg
+              ref={svgRef}
+              viewBox="0 0 600 140"
+              preserveAspectRatio="xMinYMid meet"
+              className="block h-auto w-full overflow-visible text-accent"
+              style={{ maxHeight: 'calc(100svh - 22rem)' }}
+              aria-hidden="true"
+            >
+              <text ref={textRef} x="0" y="150" fontSize="100" fill="currentColor" className="display">
+                SHAH ZAIN
+              </text>
+            </svg>
+          </h1>
+        </div>
 
-        {/* === 4. 3-Column Row === */}
-        <div className="grid grid-cols-[1fr_1.1fr_1.2fr] gap-6 max-w-7xl w-full items-start">
+        {/* 3. Divider */}
+        <div className="mb-6 mt-5 h-px w-full bg-[#2a2a2f]" />
 
-          {/* Column 1: Typing role line */}
+        {/* 4. Three-column row */}
+        <div className="grid w-full grid-cols-1 items-start gap-6 md:grid-cols-[1fr_1.1fr_1.2fr] md:gap-8">
           <div>
-            <TypedRole style={{ minHeight: '48px' }} />
+            <TypedRole />
           </div>
 
-          {/* Column 2: Intro paragraph */}
-          <div>
-            <p className="text-muted text-sm leading-relaxed">
-              I build web apps end to end: responsive React interfaces, dashboards and admin panels, backed by
-              Supabase with authentication, storage and row-level security.
-            </p>
-          </div>
+          <p className="m-0 text-sm leading-relaxed text-muted">
+            I build web apps end to end: responsive React interfaces, dashboards and admin panels, backed by Supabase
+            with authentication, storage and row-level security.
+          </p>
 
-          {/* Column 3: Action area */}
-          <div className="flex flex-col sm:flex-row gap-4 items-start">
-            {/* a) Two equal buttons: 44px high, equal width */}
-            <div className="flex flex-col sm:flex-row gap-2 w-full">
+          <div className="flex flex-col gap-3">
+            {/* Two equal buttons side by side */}
+            <div className="flex gap-2">
               <button
                 onClick={(e) => onNavigate(e, 'projects')}
-                className="flex-1 btn-primary bg-accent text-white whitespace-nowrap py-2 px-4 rounded-md text-sm font-medium uppercase tracking-[0.14em] transition-colors hover:bg-opacity-90"
+                className="flex h-11 flex-1 items-center justify-center whitespace-nowrap bg-accent px-3 text-xs font-medium uppercase tracking-[0.14em] text-white transition hover:brightness-110"
               >
-                VIEW PROJECTS →
+                View projects →
               </button>
               <button
                 onClick={(e) => onNavigate(e, 'contact')}
-                className="flex-1 btn-secondary border border-[color:#4a4a50] text-white whitespace-nowrap py-2 px-4 rounded-md text-sm font-medium uppercase tracking-[0.14em] transition-colors hover:border-accent hover:text-accent"
+                className="flex h-11 flex-1 items-center justify-center whitespace-nowrap border border-[#4a4a50] px-3 text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors hover:border-accent hover:text-accent"
               >
-                HIRE ME
+                Hire me
               </button>
             </div>
 
-            {/* b) Three centered icon buttons under the two buttons */}
-            <div className="flex justify-center gap-2 my-2 reduced-motion:animate-none">
-              <a
-                href={`mailto:${email}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Gmail"
-                className="size-9 border border-[color:#2f2f34] rounded-md flex items-center justify-center group-hover:border-accent group-hover:text-[color:#ff3b1d] transition-colors"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                  <path d="M22 4h-4l-3 9h-9l-3-9H5l3 9H2" />
-                </svg>
+            {/* Icons centered under the two buttons */}
+            <div className="flex justify-center gap-2">
+              <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${email}`} aria-label="Gmail" rel="noopener noreferrer" target="_blank" className={iconBtn}>
+                <MdOutlineMail size={18} />
               </a>
               <a
                 href="https://www.linkedin.com/in/shah-zain-639592320"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="size-9 border border-[color:#2f2f34] rounded-md flex items-center justify-center group-hover:border-[color:#ff3b1d] group-hover:text-[color:#ff3b1d] transition-colors"
+                className={iconBtn}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="2" y="6" width="20" height="14" rx="2" ry="2" />
-                  <path d="V a m 3 3 18 3" />
-                  <line x1="16" y1="3" x2="16" y2="6" />
-                  <line x1="8" y1="3" x2="8" y2="6" />
-                  <line x1="12" y1="21" x2="12" y2="16" />
-                </svg>
+                <FaLinkedinIn size={18} />
               </a>
               <a
                 href="https://github.com/Shahzain241"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="size-9 border border-[color:#2f2f34] rounded-md flex items-center justify-center group-hover:border-[color:#ff3b1d] group-hover:text-[color:#ff3b1d] transition-colors"
+                className={iconBtn}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <circle cx="8.5" cy="8.5" r="3.5" />
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2-2l7-4A2 2 0 0 0 21 16z" />
-                  <polyline points="3.5 17 3 17 16.5 3" />
-                  <line x1="3" y1="1" x2="21" y1="1" />
-                </svg>
+                <FaGithub size={18} />
               </a>
             </div>
           </div>
-
         </div>
 
-        {/* === 6. Bottom: 28px orange line + SCROLL TO EXPLORE === */}
-        <div className="border-t border-[color:#ff3b1d] w-full h-px my-2" />
-        <p className="text-xs uppercase tracking-wider whitespace-nowrap reduced-motion:animate-none text-muted">
-          SCROLL TO EXPLORE
-        </p>
-
+        {/* 5. Bottom: short orange line + label */}
+        <div className="mt-auto flex items-center gap-3 pt-8">
+          <span className="block h-px w-7 bg-accent" />
+          <span className="text-xs uppercase tracking-wider text-muted">Scroll to explore</span>
+        </div>
       </div>
     </section>
   )

@@ -19,7 +19,7 @@ export default function Nav({ onNavigate }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <nav className={`px-gutter relative z-10 flex items-center justify-between py-5 ${open ? 'bg-bg' : 'bg-gradient-to-b from-bg via-bg/90 to-transparent'}`}>
+      <nav className={`px-gutter relative z-10 flex items-center justify-between h-18 border-b border-[color:#1f1f23] ${open ? 'bg-[#0a0a0c]/90 backdrop-blur-md' : 'bg-[#0a0a0c]/90 backdrop-blur-md'}`}>
         <a href="#top" onClick={(e) => go(e, 'top')} className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-full border border-line-strong font-semibold">SZ</span>
           <span className="eyebrow hidden whitespace-nowrap text-muted sm:inline">Shah Zain</span>
